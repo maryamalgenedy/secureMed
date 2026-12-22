@@ -1,0 +1,9 @@
+﻿Record Size (Bytes),Operation,Median (ms),P95 (ms),Iterations,Warmup,Operating System,Processor,CPU Cores,RAM (GB),Python Version
+1024,Encryption,0.0043,0.0055,30,5,Windows-11-10.0.22631-SP0,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",12,7.25,3.14.9
+1024,Decryption,0.1387,0.1884,30,5,Windows-11-10.0.22631-SP0,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",12,7.25,3.14.9
+10240,Encryption,0.0051,0.0095,30,5,Windows-11-10.0.22631-SP0,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",12,7.25,3.14.9
+10240,Decryption,0.1318,0.2466,30,5,Windows-11-10.0.22631-SP0,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",12,7.25,3.14.9
+102400,Encryption,0.0329,0.045,30,5,Windows-11-10.0.22631-SP0,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",12,7.25,3.14.9
+102400,Decryption,0.1851,0.3493,30,5,Windows-11-10.0.22631-SP0,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",12,7.25,3.14.9
+N/A,Permission Verification,0.1386,0.2757,30,5,Windows-11-10.0.22631-SP0,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",12,7.25,3.14.9
+N/A,Audit Log Writing,5.0347,6.6846,30,5,Windows-11-10.0.22631-SP0,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",12,7.25,3.14.9
