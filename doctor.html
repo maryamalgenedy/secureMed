@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Doctor Access | SecureMed</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            background: #f3f6fa;
+            color: #173b50;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px #123b5510;
+        }
+
+        .back-link {
+            color: #168b88;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        h1 {
+            margin-top: 28px;
+            margin-bottom: 10px;
+            color: #123b55;
+        }
+
+        .subtitle {
+            color: #718096;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            margin-bottom: 9px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce4ec;
+            border-radius: 9px;
+            background: white;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #168b88;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #168b88;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #117370;
+        }
+
+        .setup-box {
+            margin-top: 25px;
+            padding: 22px;
+            background: #f0f9f8;
+            border: 1px solid #cce9e5;
+            border-radius: 12px;
+        }
+
+        .setup-box h2 {
+            margin-top: 0;
+            color: #123b55;
+            font-size: 19px;
+        }
+
+        .setup-box p {
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .secret {
+            padding: 14px;
+            margin: 15px 0;
+            background: white;
+            border: 1px dashed #168b88;
+            border-radius: 8px;
+            color: #123b55;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+            text-align: center;
+        }
+
+        .message {
+            margin-top: 22px;
+            padding: 14px;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .message.success {
+            background: #e2f5ed;
+            color: #16845b;
+            border-left: 4px solid #16845b;
+        }
+
+        .message.error {
+            background: #fde8e8;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .message.info {
+            background: #e8f4fa;
+            color: #17658a;
+            border-left: 4px solid #17658a;
+        }
+
+        .record {
+            margin-top: 28px;
+            padding: 25px;
+            background: #f8fafc;
+            border: 1px solid #e5edf3;
+            border-radius: 13px;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .record-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #123b55;
+        }
+
+        .status {
+            background: #e2f5ed;
+            color: #16845b;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .record-field {
+            background: white;
+            padding: 18px;
+            border: 1px solid #e7edf3;
+            border-radius: 10px;
+            margin-top: 14px;
+        }
+
+        .field-label {
+            color: #718096;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 9px;
+        }
+
+        .field-value {
+            color: #173b50;
+            font-size: 16px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .record-id {
+            margin-top: 20px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 23px;
+            }
+
+            .record-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+
+    <h1>Doctor Access</h1>
+
+    <p class="subtitle">
+        Verify your identity using an Authenticator code
+        before accessing an authorized medical record.
+    </p>
+
+    <form method="POST">
+
+        <label>Doctor</label>
+
+        <select name="doctor_id" required>
+            {% for doctor in doctors %}
+                <option value="{{ doctor['doctor_id'] }}"
+                    {% if selected_doctor == doctor['doctor_id'] %}selected{% endif %}>
+                    {{ doctor['doctor_id'] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <div class="setup-box">
+
+            <h2>Two-Factor Authentication</h2>
+
+            <p>
+                Set up your Authenticator app once before accessing
+                medical records.
+            </p>
+
+            <button type="submit" name="action" value="setup">
+                Set Up Authenticator
+            </button>
+
+            {% if setup_secret %}
+
+                <p><strong>Your setup key:</strong></p>
+
+                <div class="secret">{{ setup_secret }}</div>
+
+                <p>
+                    Open your Authenticator app, choose
+                    <strong>Enter a setup key</strong>, and enter the key above.
+                    Select Time-based (TOTP) and 6 digits.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <label>Medical Record</label>
+
+        <select name="record_id" required>
+            {% for record in records %}
+                <option value="{{ record['record_id'] }}"
+                    {% if selected_record == record['record_id'] %}selected{% endif %}>
+                    {{ record['record_id'] }} - {{ record['patient_id'] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Authenticator Verification Code</label>
+
+        <input
+            type="text"
+            name="otp"
+            placeholder="Enter your 6-digit code"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            autocomplete="one-time-code"
+        >
+
+        <button type="submit" name="action" value="access">
+            Verify &amp; Open Record →
+        </button>
+
+    </form>
+
+    {% if message %}
+        <div class="message {{ message_type }}">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    {% if record_content %}
+
+        <div class="record">
+
+            <div class="record-header">
+                <h2>Medical Record</h2>
+                <span class="status">✓ DECRYPTED</span>
+            </div>
+
+            <div class="record-field">
+                <div class="field-label">Diagnosis</div>
+                <div class="field-value" id="diagnosis">
+                    Loading...
+                </div>
+            </div>
+
+            <div class="record-field">
+                <div class="field-label">Medical Notes</div>
+                <div class="field-value" id="notes">
+                    Loading...
+                </div>
+            </div>
+
+            <div class="record-id">
+                Record ID: {{ selected_record }}
+            </div>
+
+            <pre id="raw-record" hidden>{{ record_content }}</pre>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<footer>
+    SecureMed © 2026 | Medical Records Security Project
+</footer>
+
+{% if record_content %}
+<script>
+    const rawRecord = document.getElementById("raw-record").textContent;
+
+    try {
+        const data = JSON.parse(rawRecord);
+
+        document.getElementById("diagnosis").textContent =
+            data.diagnosis || "Not available";
+
+        document.getElementById("notes").textContent =
+            data.notes || "Not available";
+
+    } catch (error) {
+        document.getElementById("diagnosis").textContent =
+            "Unable to display record.";
+
+        document.getElementById("notes").textContent =
+            "Invalid record format.";
+    }
+</script>
+{% endif %}
+
+</body>
+</html>

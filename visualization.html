@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecureMed | Security Visualization</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1220;
+            color: #e8eef8;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #29384e;
+        }
+
+        header h2 {
+            color: #64d4c4;
+            letter-spacing: 1px;
+        }
+
+        header a {
+            color: #aabbd0;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 35px 24px;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .intro h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .intro p {
+            color: #9eafc5;
+            line-height: 1.7;
+        }
+
+        .section-title {
+            margin: 28px 0 15px;
+            font-size: 18px;
+        }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .scenario-card {
+            text-align: left;
+            padding: 17px;
+            min-height: 105px;
+            background: #142239;
+            border: 1px solid #2a3b55;
+            border-radius: 12px;
+            color: #dce8f7;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .scenario-card:hover {
+            border-color: #69cbbb;
+            transform: translateY(-2px);
+        }
+
+        .scenario-card.active {
+            border: 1px solid #55d6c1;
+            background: #173b42;
+        }
+
+        .scenario-card strong {
+            display: block;
+            margin-bottom: 9px;
+            font-size: 14px;
+        }
+
+        .scenario-card span {
+            font-size: 12px;
+            color: #9eafc5;
+        }
+
+        .scene-card,
+        .details,
+        .audit {
+            background: #111d30;
+            border: 1px solid #293a53;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .scene-card {
+            margin-top: 25px;
+        }
+
+        .scene-heading {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #293a53;
+        }
+
+        .scene-heading p {
+            color: #9eafc5;
+            font-size: 13px;
+        }
+
+        #scene {
+            height: 390px;
+            background: radial-gradient(circle, #1b3150, #0d1728 75%);
+        }
+
+        #scene canvas {
+            display: block;
+        }
+
+        .step-labels {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding: 18px;
+            border-top: 1px solid #293a53;
+        }
+
+        .step-label {
+            color: #71849d;
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .step-label.current {
+            color: white;
+            font-weight: bold;
+        }
+
+        .step-label.done {
+            color: #55d6b9;
+        }
+
+        .details,
+        .audit {
+            margin-top: 22px;
+            padding: 23px;
+        }
+
+        .details h3 {
+            color: #72d6c9;
+            margin-bottom: 12px;
+        }
+
+        .details p {
+            color: #b3c1d3;
+            line-height: 1.8;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .controls-left {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        .control-btn {
+            cursor: pointer;
+            border: 1px solid #34445e;
+            background: #17243a;
+            color: #dce8f7;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .control-btn:hover {
+            background: #263a57;
+        }
+
+        .control-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        #stepCounter {
+            color: #9eafc5;
+            font-size: 13px;
+        }
+
+        .audit h3 {
+            margin-bottom: 15px;
+        }
+
+        .audit-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 11px 0;
+            border-bottom: 1px solid #293a53;
+            color: #aebed1;
+            font-size: 14px;
+        }
+
+        .audit-row:last-child {
+            border-bottom: none;
+        }
+
+        .allowed {
+            color: #55d6b9;
+            font-weight: bold;
+        }
+
+        .denied {
+            color: #ff8585;
+            font-weight: bold;
+        }
+
+        .notice {
+            color: #879bb5;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+
+        .no-event {
+            color: #e8bd76;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        @media (max-width: 850px) {
+            .scenario-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .scenario-grid {
+                grid-template-columns: 1fr;
+            }
+
+            #scene {
+                height: 300px;
+            }
+
+            .step-labels {
+                grid-template-columns: 1fr;
+            }
+
+            .step-label {
+                text-align: left;
+            }
+
+            .audit-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SecureMed</h2>
+    <a href="/">Back to Home</a>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <h1>3D Security Request Visualization</h1>
+        <p>
+            Explore how SecureMed handles different doctor access requests,
+            from permission validation to encrypted record decryption.
+        </p>
+    </section>
+
+    <h3 class="section-title">Select a Security Scenario</h3>
+
+    <div class="scenario-grid" id="scenarioGrid"></div>
+
+    <section class="scene-card">
+
+        <div class="scene-heading">
+            <h3>Request Processing Path</h3>
+            <p id="scenarioStatus">Select a scenario to begin</p>
+        </div>
+
+        <div id="scene"></div>
+
+        <div class="step-labels" id="stepLabels">
+            <div class="step-label">01<br>Doctor Request</div>
+            <div class="step-label">02<br>Permission Check</div>
+            <div class="step-label">03<br>TOTP Verification</div>
+            <div class="step-label">04<br>AES-GCM Decryption</div>
+            <div class="step-label">05<br>Audit Log</div>
+        </div>
+
+    </section>
+
+    <section class="details">
+        <h3 id="stepTitle">Step 1: Doctor Request</h3>
+
+        <p id="stepDescription">
+            Select a scenario to explore the request processing path.
+        </p>
+
+        <div class="controls">
+            <div class="controls-left">
+                <button class="control-btn" id="previousBtn"
+                    onclick="previousStep()" disabled>
+                    Previous
+                </button>
+
+                <button class="control-btn" id="nextBtn"
+                    onclick="nextStep()" disabled>
+                    Next Step
+                </button>
+            </div>
+
+            <span id="stepCounter">Step 0 of 5</span>
+        </div>
+    </section>
+
+    <section class="audit">
+        <h3>Audit Log Evidence</h3>
+
+        <div id="auditContent">
+            <p class="no-event">Select a scenario to view its audit evidence.</p>
+        </div>
+
+        <p class="notice">
+            Audit evidence is retrieved from the SQLite database.
+            If no matching event exists, the page will indicate that
+            no recorded evidence is currently available.
+            No OTP codes, encryption keys, or medical content are displayed.
+        </p>
+    </section>
+
+</main>
+
+<script>
+    // جميع السيناريوهات القادمة من Flask
+    const scenarios = {{ scenarios | tojson }};
+
+    const steps = [
+        {
+            title: "Step 1: Doctor Request",
+            description:
+                "The doctor submits a request to access a specific patient record. " +
+                "The system receives the doctor's ID and requested record ID."
+        },
+        {
+            title: "Step 2: Permission Check",
+            description:
+                "The system checks whether the patient granted access to this " +
+                "doctor for this specific record, and whether the permission " +
+                "is still active and valid."
+        },
+        {
+            title: "Step 3: TOTP Verification",
+            description:
+                "The doctor must provide a valid one-time password. " +
+                "The system verifies the authenticator code and prevents replay."
+        },
+        {
+            title: "Step 4: AES-GCM Decryption",
+            description:
+                "After successful authorization and TOTP verification, " +
+                "the system decrypts the encrypted medical record using AES-GCM."
+        },
+        {
+            title: "Step 5: Audit Log",
+            description:
+                "The system records the access decision, user ID, record ID, " +
+                "timestamp, and reason without storing OTP codes or medical content."
+        }
+    ];
+
+    let selectedScenario = null;
+    let currentStep = 0;
+
+    // إنشاء بطاقات السيناريوهات
+    const grid = document.getElementById("scenarioGrid");
+
+    scenarios.forEach((scenario, index) => {
+        const card = document.createElement("button");
+
+        card.className = "scenario-card";
+        card.type = "button";
+
+        const title = document.createElement("strong");
+        title.textContent = `${index + 1}. ${scenario.title}`;
+
+        const description = document.createElement("span");
+        description.textContent = scenario.description;
+
+        card.appendChild(title);
+        card.appendChild(description);
+
+        card.addEventListener("click", () => {
+            selectScenario(index);
+        });
+
+        grid.appendChild(card);
+    });
+
+    // إعداد مشهد Three.js
+    const sceneContainer = document.getElementById("scene");
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+        55, 1, 0.1, 100
+    );
+
+    camera.position.set(0, 2.5, 11);
+
+    const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    sceneContainer.appendChild(renderer.domElement);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+
+    const light = new THREE.PointLight(0x66d9cc, 2);
+    light.position.set(0, 5, 7);
+    scene.add(light);
+
+    const positions = [-4, -2, 0, 2, 4];
+    const nodes = [];
+    const connectors = [];
+
+    // إنشاء خمس نقاط تمثل مراحل الوصول
+    for (let i = 0; i < 5; i++) {
+
+        const material = new THREE.MeshStandardMaterial({
+            color: 0x52647d,
+            roughness: 0.3,
+            metalness: 0.25
+        });
+
+        const sphere = new THREE.Mesh(
+            new THREE.SphereGeometry(0.48, 32, 32),
+            material
+        );
+
+        sphere.position.set(positions[i], 0, 0);
+        group.add(sphere);
+        nodes.push(sphere);
+
+        if (i < 4) {
+            const connector = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.045, 0.045, 1.05, 12),
+                new THREE.MeshStandardMaterial({
+                    color: 0x34445e
+                })
+            );
+
+            connector.rotation.z = Math.PI / 2;
+            connector.position.set(positions[i] + 1, 0, 0);
+
+            group.add(connector);
+            connectors.push(connector);
+        }
+    }
+
+    function resizeScene() {
+        const width = sceneContainer.clientWidth;
+        const height = sceneContainer.clientHeight;
+
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+
+        renderer.setSize(width, height);
+    }
+
+    window.addEventListener("resize", resizeScene);
+    resizeScene();
+
+    function animate() {
+        requestAnimationFrame(animate);
+
+        group.rotation.y = Math.sin(Date.now() * 0.0004) * 0.10;
+
+        renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // تحديد آخر مرحلة يصل إليها السيناريو
+    function getLastStep() {
+        return selectedScenario ? selectedScenario.stop_step : 0;
+    }
+
+    function updateScene() {
+
+        if (!selectedScenario) return;
+
+        const lastStep = getLastStep();
+
+        nodes.forEach((node, index) => {
+
+            let color = 0x52647d;
+
+            if (index < currentStep) {
+                color = 0x35b99d;
+            }
+
+            if (index === currentStep) {
+                color = 0x42d6c3;
+            }
+
+            if (index > lastStep) {
+                color = 0x303c50;
+            }
+
+            if (index === lastStep &&
+                selectedScenario.key !== "allowed") {
+                color = 0xe35d6a;
+            }
+
+            node.material.color.setHex(color);
+            node.scale.setScalar(index === currentStep ? 1.3 : 1);
+        });
+
+        connectors.forEach((connector, index) => {
+
+            if (index < currentStep) {
+                connector.material.color.setHex(0x35b99d);
+            } else if (index >= lastStep) {
+                connector.material.color.setHex(0x303c50);
+            } else {
+                connector.material.color.setHex(0x34445e);
+            }
+        });
+
+        // وصف المرحلة الحالية
+        document.getElementById("stepTitle").textContent =
+            steps[currentStep].title;
+
+        let description = steps[currentStep].description;
+
+        if (currentStep === lastStep &&
+            selectedScenario.key !== "allowed") {
+
+            description =
+                selectedScenario.description +
+                " The system stops the request at this stage. " +
+                "The encrypted medical record is not provided.";
+        }
+
+        if (selectedScenario.key === "allowed" && currentStep === 4) {
+            description =
+                "Access was successful. The system completed permission " +
+                "validation, TOTP verification, AES-GCM decryption, and audit logging.";
+        }
+
+        document.getElementById("stepDescription").textContent =
+            description;
+
+        document.getElementById("stepCounter").textContent =
+            `Step ${currentStep + 1} of ${steps.length}`;
+
+        document.getElementById("previousBtn").disabled =
+            currentStep === 0;
+
+        document.getElementById("nextBtn").disabled =
+            currentStep >= lastStep;
+
+        document.getElementById("nextBtn").textContent =
+            currentStep >= lastStep
+                ? "Process Complete"
+                : "Next Step";
+
+        // تمييز المراحل التي تم تنفيذها
+        document.querySelectorAll(".step-label").forEach((label, index) => {
+
+            label.classList.remove("current", "done");
+
+            if (index < currentStep) {
+                label.classList.add("done");
+            }
+
+            if (index === currentStep) {
+                label.classList.add("current");
+            }
+        });
+
+        document.getElementById("scenarioStatus").textContent =
+            selectedScenario.title;
+    }
+
+    function selectScenario(index) {
+
+        selectedScenario = scenarios[index];
+        currentStep = 0;
+
+        document.querySelectorAll(".scenario-card").forEach((card, i) => {
+            card.classList.toggle("active", i === index);
+        });
+
+        showAuditEvidence();
+        updateScene();
+    }
+
+    function nextStep() {
+        if (selectedScenario &&
+            currentStep < getLastStep()) {
+            currentStep++;
+            updateScene();
+        }
+    }
+
+    function previousStep() {
+        if (currentStep > 0) {
+            currentStep--;
+            updateScene();
+        }
+    }
+
+    // عرض سجل التدقيق الحقيقي إن وجد
+    function showAuditEvidence() {
+
+        const event = selectedScenario.event;
+        const container = document.getElementById("auditContent");
+
+        container.replaceChildren();
+
+        if (!event) {
+            const message = document.createElement("p");
+            message.className = "no-event";
+            message.textContent =
+                "No matching audit event was found for this scenario. " +
+                "The scenario represents a security condition from the application logic, " +
+                "but no matching execution evidence is currently recorded.";
+
+            container.appendChild(message);
+            return;
+        }
+
+        const fields = [
+            ["User ID", event.user_id],
+            ["Record ID", event.record_id],
+            ["Decision", event.decision],
+            ["Reason", event.reason],
+            ["Timestamp", event.timestamp]
+        ];
+
+        fields.forEach(([label, value]) => {
+
+            const row = document.createElement("div");
+            row.className = "audit-row";
+
+            const key = document.createElement("span");
+            key.textContent = label;
+
+            const content = document.createElement("span");
+            content.textContent = value ?? "-";
+
+            if (label === "Decision") {
+                content.className =
+                    event.decision === "ALLOWED"
+                        ? "allowed"
+                        : "denied";
+            }
+
+            row.appendChild(key);
+            row.appendChild(content);
+
+            container.appendChild(row);
+        });
+    }
+
+    // اختيار أول سيناريو تلقائياً
+    if (scenarios.length > 0) {
+        selectScenario(0);
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Permissions | SecureMed</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            padding: 35px 20px;
+            color: #173b50;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header a {
+            color: #168b88;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #718096;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #00000008;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 21px;
+        }
+
+        .description {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce4ec;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #168b88;
+        }
+
+        .grant-button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #168b88;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .grant-button:hover {
+            background: #117370;
+        }
+
+        .message {
+            background: #e8f6f5;
+            color: #14716e;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 13px;
+        }
+
+        th {
+            color: #718096;
+            background: #f8fafc;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: #e5f7ef;
+            color: #16804b;
+        }
+
+        .revoked {
+            background: #fff0f0;
+            color: #c04444;
+        }
+
+        .expired {
+            background: #fff5df;
+            color: #a36b0a;
+        }
+
+        .revoke-button {
+            padding: 8px 12px;
+            border: 1px solid #f0caca;
+            border-radius: 7px;
+            background: white;
+            color: #c04444;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .revoke-button:hover {
+            background: #fff0f0;
+        }
+
+        .disabled-text {
+            color: #9aa5b1;
+            font-size: 12px;
+        }
+
+        .empty-message {
+            color: #718096;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <a href="/">← Back to Dashboard</a>
+        <h1>Manage Permissions</h1>
+        <p>Grant doctors temporary access to specific medical records.</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <!-- Grant Permission Form -->
+    <div class="panel">
+
+        <h2>Grant New Access</h2>
+
+        <p class="description">
+            Choose the patient, doctor, medical record and permission expiry.
+        </p>
+
+        <form method="POST">
+
+            <label>Patient</label>
+
+            <select name="patient_id" required>
+                {% for patient in patients %}
+                    <option value="{{ patient['patient_id'] }}">
+                        {{ patient['patient_id'] }}
+                    </option>
+                {% endfor %}
+            </select>
+
+
+            <label>Doctor</label>
+
+            <select name="doctor_id" required>
+                {% for doctor in doctors %}
+                    <option value="{{ doctor['doctor_id'] }}">
+                        {{ doctor['doctor_id'] }}
+                    </option>
+                {% endfor %}
+            </select>
+
+
+            <label>Medical Record</label>
+
+            <select name="record_id" required>
+                {% for record in records %}
+                    <option value="{{ record['record_id'] }}">
+                        {{ record['record_id'] }} - {{ record['patient_id'] }}
+                    </option>
+                {% endfor %}
+            </select>
+
+
+            <label>Permission Expiry</label>
+
+            <input
+                type="datetime-local"
+                name="expires_at"
+                required
+            >
+
+            <button type="submit" class="grant-button">
+                Grant Access
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Existing Permissions -->
+    <div class="panel">
+
+        <h2>Permission History</h2>
+
+        <p class="description">
+            Review granted permissions and revoke access when necessary.
+        </p>
+
+        {% if permissions %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Record</th>
+                            <th>Expires At</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for permission in permissions %}
+
+                            <tr>
+
+                                <td>{{ permission['patient_id'] }}</td>
+
+                                <td>{{ permission['doctor_id'] }}</td>
+
+                                <td>{{ permission['record_id'] }}</td>
+
+                                <td>{{ permission['expires_at'] }}</td>
+
+                                <td>
+
+                                    {% if permission['is_active'] == 0 %}
+
+                                        <span class="status revoked">
+                                            Revoked
+                                        </span>
+
+                                    {% elif permission['expires_at'] <= current_time %}
+
+                                        <span class="status expired">
+                                            Expired
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status active">
+                                            Active
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {% if permission['is_active'] == 1 and permission['expires_at'] > current_time %}
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('revoke_access', permission_id=permission['permission_id']) }}"
+                                        >
+
+                                            <button
+                                                type="submit"
+                                                class="revoke-button"
+                                            >
+                                                Revoke
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="disabled-text">
+                                            No action
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty-message">
+                No permissions have been granted yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

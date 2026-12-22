@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecureMed | Medical Records</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        nav {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e8edf3;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            color: #123b55;
+        }
+
+        .logo span {
+            color: #16a6a1;
+        }
+
+        .nav-label {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 55px auto;
+            padding: 0 25px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #123b55, #176b78);
+            color: white;
+            padding: 45px;
+            border-radius: 18px;
+            margin-bottom: 35px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .welcome p {
+            color: #d5e8ed;
+            line-height: 1.7;
+            max-width: 650px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #ffffff20;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+        }
+
+        .section-title h2 {
+            font-size: 22px;
+            color: #123b55;
+            margin-bottom: 7px;
+        }
+
+        .section-title p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #e7edf3;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px #123b5512;
+        }
+
+        .icon {
+            width: 48px;
+            height: 48px;
+            background: #e8f6f5;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .card h3 {
+            color: #123b55;
+            margin-bottom: 10px;
+            font-size: 17px;
+        }
+
+        .card p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .card-button {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 22px;
+            padding: 12px 15px;
+            background: #e8f6f5;
+            color: #147f7c;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .card-button:hover {
+            background: #147f7c;
+            color: white;
+        }
+
+        .card-button span {
+            font-size: 20px;
+        }
+
+        .security {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            border: 1px solid #e7edf3;
+        }
+
+        .security h2 {
+            color: #123b55;
+            margin-bottom: 18px;
+            font-size: 20px;
+        }
+
+        .security-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 15px 0;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .check {
+            color: #16a6a1;
+            font-size: 19px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        @media (max-width: 750px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome {
+                padding: 30px;
+            }
+
+            .welcome h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">
+            Secure<span>Med</span>
+        </div>
+
+        <div class="nav-label">
+            Medical Records Security System
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <section class="welcome">
+            <div class="tag">
+                🔒 SECURE HEALTHCARE PLATFORM
+            </div>
+
+            <h1>Welcome to SecureMed</h1>
+
+            <p>
+                A secure medical records platform that gives patients
+                control over their medical information and allows
+                authorized doctors to access records safely.
+            </p>
+        </section>
+
+        <div class="section-title">
+            <h2>Access Management</h2>
+            <p>Manage medical record permissions securely.</p>
+        </div>
+
+        
+        <section class="cards">
+
+            <div class="card">
+                <div class="icon">👤</div>
+
+                <h3>Patient Control</h3>
+
+                <p>
+                    Patients decide which doctors can access
+                    their medical records.
+                </p>
+
+                <a href="/patient" class="card-button">
+                    Manage Permissions
+                    <span>→</span>
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="icon">🩺</div>
+
+                <h3>Doctor Access</h3>
+
+                <p>
+                    Doctors can read only the records
+                    they have permission to access.
+                </p>
+
+                <a href="/doctor" class="card-button">
+                    Open Doctor Portal
+                    <span>→</span>
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="icon">🛡️</div>
+
+                <h3>Access Protection</h3>
+
+                <p>
+                    Every access request is checked against
+                    the patient's active permissions.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="icon">📊</div>
+
+                <h3>Security Visualization</h3>
+
+                <p>
+                    Explore the 3D visualization of access requests,
+                    security verification, and audit decisions.
+                </p>
+
+                <a href="/visualization" class="card-button">
+                    Explore Visualization
+                    <span>→</span>
+                </a>
+            </div>
+
+        </section>
+
+
+        <section class="security">
+            <h2>Security Features</h2>
+
+            <div class="security-item">
+                <span class="check">✓</span>
+                AES-256-GCM Medical Record Encryption
+            </div>
+
+            <div class="security-item">
+                <span class="check">✓</span>
+                Temporary and Scoped Access Permissions
+            </div>
+
+            <div class="security-item">
+                <span class="check">✓</span>
+                Time-Based One-Time Password (TOTP)
+            </div>
+
+            <div class="security-item">
+                <span class="check">✓</span>
+                Secure Access Verification and Audit Logging
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        SecureMed © 2026 | Medical Records Security Project
+    </footer>
+
+</body>
+</html>
