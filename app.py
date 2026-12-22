@@ -6,7 +6,7 @@ import sqlite3
 from pathlib import Path
 from datetime import datetime
 
-from totp8 import create_totp_table, create_totp_account, verify_totp
+from totp import create_totp_table, create_totp_account, verify_totp
 
 
 app = Flask(__name__)
@@ -520,8 +520,11 @@ def doctor():
 
                 if account is not None:
 
-                    # The setup key is shown only once, when it is created.
-                    message = "Authenticator is already set up for this doctor."
+                    setup_secret = base64.b32encode(
+                        account["secret"]
+                    ).decode("utf-8")
+
+                    message = "Your Authenticator setup key is ready."
                     message_type = "info"
 
                 else:
